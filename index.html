@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WindUI Hub Generator | Auto Create</title>
+<style>
+  :root {
+    --bg: #0f0f13;
+    --card: #1a1a24;
+    --border: #2a2a3a;
+    --accent: #7c5cff;
+    --accent2: #a78bfa;
+    --text: #e8e8f0;
+    --muted: #9898b0;
+    --success: #34d399;
+    --danger: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  header h1 {
+    font-size: 1.85rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), #c4b5fd);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+  header p { color: var(--muted); font-size: 0.95rem; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 1.1rem;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h2 span { font-size: 1.25rem; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 640px) {
+    .form-grid { grid-template-columns: 1fr; }
+  }
+  label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  input, select {
+    width: 100%;
+    padding: 11px 14px;
+    background: #12121a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus, select:focus {
+    border-color: var(--accent);
+  }
+  .full { grid-column: 1 / -1; }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 22px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  button:active { transform: scale(0.97); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #6d28d9);
+    color: white;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-secondary {
+    background: #2a2a3a;
+    color: var(--text);
+  }
+  .btn-secondary:hover { background: #35354a; }
+  .btn-success {
+    background: #059669;
+    color: white;
+  }
+  .output-wrap {
+    position: relative;
+  }
+  textarea {
+    width: 100%;
+    min-height: 420px;
+    background: #0c0c12;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: #d4d4e0;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.82rem;
+    padding: 16px;
+    resize: vertical;
+    line-height: 1.45;
+  }
+  .badge {
+    display: inline-block;
+    background: #2a2a3a;
+    color: var(--accent2);
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-left: 8px;
+  }
+  .note {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 12px;
+    line-height: 1.6;
+  }
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #059669;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>WindUI Hub Generator</h1>
+    <p>Tự động tạo script hub với 2 tab: <strong>Script</strong> + <strong>Tính năng khác</strong> · UI WindUI</p>
+  </header>
+
+  <div class="card">
+    <h2><span>⚙️</span> Thông tin Hub</h2>
+    <div class="form-grid">
+      <div>
+        <label>Tên Hub</label>
+        <input type="text" id="hubName" value="CuDuc Hub | WindUI V6.0" placeholder="Tên hiển thị trên cửa sổ">
+      </div>
+      <div>
+        <label>Tên tác giả (Author)</label>
+        <input type="text" id="author" value="by CuDuc" placeholder="by YourName">
+      </div>
+      <div>
+        <label>Icon (tên Lucide hoặc rbxassetid://...)</label>
+        <input type="text" id="icon" value="star" placeholder="star / house / rbxassetid://123">
+      </div>
+      <div>
+        <label>Theme</label>
+        <select id="theme">
+          <option value="Dark" selected>Dark</option>
+          <option value="Light">Light</option>
+          <option value="Rose">Rose</option>
+          <option value="Plant">Plant</option>
+          <option value="Indigo">Indigo</option>
+          <option value="Sky">Sky</option>
+          <option value="Violet">Violet</option>
+          <option value="Amber">Amber</option>
+        </select>
+      </div>
+      <div class="full">
+        <label>Folder Config (tên thư mục lưu config)</label>
+        <input type="text" id="folder" value="CuDucHubWindUI" placeholder="MyHubConfig">
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="generate()">✨ Generate Script</button>
+      <button class="btn-secondary" onclick="copyCode()">📋 Copy Code</button>
+      <button class="btn-success" onclick="downloadCode()">⬇️ Download .lua</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span>📜</span> Code Output <span class="badge">WindUI · 2 Tabs</span></h2>
+    <div class="output-wrap">
+      <textarea id="output" readonly placeholder="Bấm Generate để tạo code..."></textarea>
+    </div>
+    <p class="note">
+      • Tab 1: <b>Script</b> — chứa các nút load hub (Blox Fruits, King Legacy, Brookhaven, Admin tools…)<br>
+      • Tab 2: <b>Tính năng khác</b> — Player, Visual, Combat, Auto Farm, Tools, Fun, Utilities + toàn bộ logic vòng lặp<br>
+      • Loadstring WindUI dùng bản latest. Bạn có thể đổi icon sang tên Lucide hoặc rbxassetid.
+    </p>
+  </div>
+</div>
+
+<div class="toast" id="toast">Đã copy!</div>
+
+<script>
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function generate() {
+  const name   = document.getElementById('hubName').value.trim() || "My Hub";
+  const author = document.getElementById('author').value.trim() || "by Me";
+  const icon   = document.getElementById('icon').value.trim() || "star";
+  const theme  = document.getElementById('theme').value;
+  const folder = document.getElementById('folder').value.trim() || "MyHub";
+
+  const code = `-- ==========================================
+-- ${name}
+-- UI: WindUI | Auto Generated
+-- ==========================================
+if game.CoreGui:FindFirstChild("WindUI") then
+    pcall(function() game.CoreGui.WindUI:Destroy() end)
+end
+
+local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
+
+local StartTime = tick()
+local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local GuiService = game:GetService("GuiService")
+local UserInputService = game:GetService("UserInputService")
+local TeleportService = game:GetService("TeleportService")
+local LocalPlayer = Players.LocalPlayer
+local Mouse = LocalPlayer:GetMouse()
+local VirtualUser = game:GetService("VirtualUser")
+
+-- ==========================================
+-- BIẾN HỆ THỐNG GLOBAL
+-- ==========================================
+_G.Speed = 16 _G.Jump = 50 _G.NoClip = false _G.AntiAFK = true _G.ESP = false _G.NoBatidao = false _G.MusicID = ""
+_G.FollowPlayer = false _G.InfJump = false _G.LowGrav = false _G.OrbitActive = false _G.OrbitCenter = nil 
+_G.FOV = false _G.XRay = false _G.NoFog = false _G.AutoSpeed = false _G.AutoJump = false _G.AntiPaused = false
+_G.PreOrbitPosition = nil       
+_G.Invisible = false            
+_G.GhostVisual = false          
+_G.FollowMode = "Behind"        
+_G.FollowDistance = 5           
+_G.TargetPlayer = "None"
+_G.AntiFling = false _G.ClickTP = false _G.AnchorChar = false _G.AntiRagdoll = false _G.NoSit = false
+_G.MagicCarpet = false _G.Spinbot = false _G.AutoRun = false
+_G.WalkOnWater = false
+_G.InfOxygen = false
+_G.WallClimb = false
+_G.FloatChar = false
+_G.RainbowChar = false
+_G.CustomGravity = 196.2
+_G.CustomFOV = 70
+
+_G.Bhop = false
+_G.HitboxExpander = false
+_G.HitboxSize = 10
+_G.ShowHitbox = false
+_G.AltDelete = false
+_G.ChatSpam = false
+_G.SpamText = "${name} is the best!"
+_G.AntiVoid = false
+_G.AirWalk = false
+_G.NativeAutoClick = false
+_G.AutoBringTools = false
+_G.DisableShadows = false
+_G.DayTimeOnly = false
+_G.NightTimeOnly = false
+_G.CamMaxZoom = false
+_G.AntiBlind = false
+_G.AlwaysDay = false
+_G.Spectating = false
+_G.SpectateTarget = nil
+
+local airWalkPart = nil
+
+-- ==========================================
+-- CÁC HÀM HỖ TRỢ
+-- ==========================================
+local function RefreshXRay()
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") and not v:IsDescendantOf(LocalPlayer.Character) then
+            v.LocalTransparencyModifier = _G.XRay and 0.5 or 0
+        end
+    end
+end
+workspace.DescendantAdded:Connect(function(v)
+    if _G.XRay and v:IsA("BasePart") and not v:IsDescendantOf(LocalPlayer.Character) then
+        v.LocalTransparencyModifier = 0.5
+    end
+end)
+Lighting:GetPropertyChangedSignal("FogEnd"):Connect(function()
+    if _G.NoFog then Lighting.FogEnd = 100000 end
+end)
+
+local function ClearESP()
+    for _, p in pairs(Players:GetPlayers()) do
+        if p.Character then
+            local hl = p.Character:FindFirstChild("ESPHighlight")
+            if hl then hl:Destroy() end
+            if p.Character:FindFirstChild("Head") then
+                local tag = p.Character.Head:FindFirstChild("ESPTag")
+                if tag then tag:Destroy() end
+            end
+        end
+    end
+end
+
+-- ==========================================
+-- KHỞI TẠO WINDOW WINDUI
+-- ==========================================
+local Window = WindUI:CreateWindow({
+    Title = "${name}",
+    Author = "${author}",
+    Icon = "${icon}",
+    Theme = "${theme}",
+    Folder = "${folder}",
+})
+
+-- ==========================================
+-- TAB 1: SCRIPT (các hub load)
+-- ==========================================
+local ScriptTab = Window:Tab({
+    Title = "Script",
+    Icon = "code",
+})
+
+ScriptTab:Section({ Title = "Blox Fruits" })
+ScriptTab:Button({
+    Title = "⚡ Redz Hub",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/huy384/redzHub/refs/heads/main/redzHub.lua"))() end)
+    end
+})
+ScriptTab:Button({
+    Title = "🥥 Hoho Hub",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://rawusercontent.com/acsu123/HOHO_H/main/Script/BloxFruits.lua"))() end)
+    end
+})
+ScriptTab:Button({
+    Title = "🐻 Bear Hub",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/Huylovemy/Huyscript/refs/heads/main/newscript.txt"))() end)
+    end
+})
+ScriptTab:Button({
+    Title = "🌲 Tung Nam Hub",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/huy384/redzHub/refs/heads/main/redzHub.lua"))() end)
+    end
+})
+ScriptTab:Button({
+    Title = "🍌 Nana Hub",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/NaNacuti/nanabeo/refs/heads/main/NaNaTVHub.lua"))() end)
+    end
+})
+ScriptTab:Button({
+    Title = "💥 NHT X HUB",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/trongdeptraihucscript/Main/refs/heads/main/Hoangtrongdepzai.lua"))() end)
+    end
+})
+
+ScriptTab:Section({ Title = "King Legacy" })
+ScriptTab:Button({
+    Title = "🔥 Spectrum Hub",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/spectrumxx/mainfarm/refs/heads/main/loader.lua"))() end)
+    end
+})
+
+ScriptTab:Section({ Title = "Các Game Khác" })
+ScriptTab:Button({
+    Title = "🏠 Brookhaven (Reviz)",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/dady-hax/Reviz/main/Brookhaven"))() end)
+    end
+})
+ScriptTab:Button({
+    Title = "🏠 Brookhaven (Blacktrap)",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/Blacktrap-Hub/Blacktrap-Hub/main/Brookhaven"))() end)
+    end
+})
+ScriptTab:Button({
+    Title = "🌱 Grow a Garden 2",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://api.luarmor.net/files/v4/loaders/795c7accd08487171484e54a92e75c77.lua"))() end)
+    end
+})
+ScriptTab:Button({
+    Title = "🌀 Fling Things & People",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://rawscripts.net/raw/Fling-Things-and-People-FTAP-Hub-79081"))() end)
+    end
+})
+ScriptTab:Button({
+    Title = "⚔️ Forsaken Plus",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://rawscripts.net/raw/Forsaken-Plus-216770"))() end)
+    end
+})
+ScriptTab:Button({
+    Title = "⚙️ GTD (Go To Date)",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Game-Time-Date-12345"))() end)
+    end
+})
+
+ScriptTab:Section({ Title = "Admin / Tools" })
+ScriptTab:Button({
+    Title = "♾️ Infinite Yield",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source"))() end)
+    end
+})
+ScriptTab:Button({
+    Title = "💻 Cmd-X",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/CMD-X/CMD-X/master/Source"))() end)
+    end
+})
+ScriptTab:Button({
+    Title = "💎 Dex Explorer",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/Babyhamsta/RBLX_Scripts/main/Universal/BypassedDarkDexV3.lua"))() end)
+    end
+})
+
+ScriptTab:Section({ Title = "Script Mới Thêm" })
+ScriptTab:Button({
+    Title = "📌 Pastefy Script 1",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://pastefy.app/YhkXKsw5/raw"))() end)
+    end
+})
+ScriptTab:Button({
+    Title = "📌 Pastefy Script 2",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://pastefy.app/yBVqxU9N/raw"))() end)
+    end
+})
+ScriptTab:Button({
+    Title = "🧒 RealKid Hub",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/realkidhub/realkid/refs/heads/main/main.lua"))() end)
+    end
+})
+ScriptTab:Button({
+    Title = "🏃 KhoaDev Evade",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/26110200070-netizen/khoadev-evade/refs/heads/main/script.lua"))() end)
+    end
+})
+ScriptTab:Button({
+    Title = "⚔️ RealKid Kaitun (Blox Fruits)",
+    Callback = function()
+        getgenv().Configs = {
+            ["Quest"] = {
+                ["Evo Race V1"] = true,
+                ["Evo Race V2"] = true,
+                ["RGB Haki"] = true,
+                ["Pull Lerver"] = true,
+            },
+            Sword = {
+                "Dual-Headed Blade",
+                "Smoke Admiral",
+                "Wardens Sword",
+                "Cutlass",
+                "Katana",
+                "Dual Katana",
+                "Triple Katana",
+                "Iron Mace",
+                "Saber",
+                "Pole (1st Form)",
+                "Gravity Blade",
+                "Longsword",
+                "Rengoku",
+                "Midnight Blade",
+                "Soul Cane",
+                "Bisento",
+                "Yama",
+                "Tushita",
+                "Cursed Dual Katana",
+            },
+            Gun = {
+                "Skull Guitar",
+                "Kabucha",
+                "Venom Bow",
+                "Musket",
+                "Flintlock",
+                "Refined Slingshot",
+                "Magma Blaster",
+                "Dual Flintlock",
+                "Cannon",
+                "Bizarre Revolver",
+                "Bazooka",
+            },
+            ["Bypass TP"] = true,
+            ["Auto Active Race V4"] = true,
+        }
+        pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/realkidhub/realkid/refs/heads/main/kaitun.lua"))() end)
+    end
+})
+ScriptTab:Button({
+    Title = "⌨️ Keyboard Script",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/mopsscript7-gif/loader1/refs/heads/main/keyboard", true))() end)
+    end
+})
+ScriptTab:Button({
+    Title = "🐼 Panda Hub (Blox Fruits)",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/nvb201112/the_real_Panda-Hub/refs/heads/main/BloxFruits.luau"))() end)
+    end
+})
+ScriptTab:Button({
+    Title = "🛡️ BaoHub Evade",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/BaoHub-Dev/Baohub-dev/refs/heads/main/BaoHub-Evade"))() end)
+    end
+})
+
+-- ==========================================
+-- TAB 2: TÍNH NĂNG KHÁC
+-- ==========================================
+local FeatureTab = Window:Tab({
+    Title = "Tính năng khác",
+    Icon = "sparkles",
+})
+
+-- --- Player Features ---
+FeatureTab:Section({ Title = "🆕 Player - Chức năng mới" })
+FeatureTab:Toggle({
+    Title = "🌊 Đi trên mặt nước (Walk on Water)",
+    Value = false,
+    Callback = function(v) _G.WalkOnWater = v end
+})
+FeatureTab:Toggle({
+    Title = "🫁 Vô hạn Oxy (Chống chết đuối)",
+    Value = false,
+    Callback = function(v) _G.InfOxygen = v end
+})
+FeatureTab:Toggle({
+    Title = "🧗 Leo tường thẳng đứng (Wall Climb)",
+    Value = false,
+    Callback = function(v) _G.WallClimb = v end
+})
+FeatureTab:Toggle({
+    Title = "🎈 Trôi nổi trên không (Float/Hover)",
+    Value = false,
+    Callback = function(v) _G.FloatChar = v end
+})
+FeatureTab:Toggle({
+    Title = "🌈 Nhân vật Cầu Vồng (Rainbow Body)",
+    Value = false,
+    Callback = function(v) _G.RainbowChar = v end
+})
+FeatureTab:Button({
+    Title = "🎲 Dịch chuyển đến Người chơi Ngẫu nhiên",
+    Callback = function()
+        local allP = Players:GetPlayers()
+        if #allP > 1 then
+            local rP = allP[math.random(1, #allP)]
+            while rP == LocalPlayer do rP = allP[math.random(1, #allP)] end
+            if rP.Character and rP.Character:FindFirstChild("HumanoidRootPart") then
+                LocalPlayer.Character.HumanoidRootPart.CFrame = rP.Character.HumanoidRootPart.CFrame
+            end
+        end
+    end
+})
+FeatureTab:Button({
+    Title = "🎩 Xóa phụ kiện nón/tóc (Fix Lag Mobile)",
+    Callback = function()
+        if LocalPlayer.Character then
+            for _, v in pairs(LocalPlayer.Character:GetChildren()) do
+                if v:IsA("Accessory") then v:Destroy() end
+            end
+        end
+    end
+})
+FeatureTab:Button({
+    Title = "🧎 Ép nhân vật ngồi xuống đất",
+    Callback = function()
+        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+            LocalPlayer.Character.Humanoid.Sit = true
+        end
+    end
+})
+FeatureTab:Input({
+    Title = "🌍 Nhập Trọng Lực tùy chỉnh",
+    Placeholder = "196.2",
+    Callback = function(v)
+        _G.CustomGravity = tonumber(v) or 196.2
+        workspace.Gravity = _G.CustomGravity
+    end
+})
+FeatureTab:Input({
+    Title = "👁️ Nhập FOV tầm nhìn tùy chỉnh",
+    Placeholder = "70",
+    Callback = function(v)
+        _G.CustomFOV = tonumber(v) or 70
+        workspace.CurrentCamera.FieldOfView = _G.CustomFOV
+    end
+})
+
+FeatureTab:Section({ Title = "🛡️ Player - Chức năng cũ" })
+FeatureTab:Toggle({
+    Title = "🛡️ Chống bị Fling",
+    Value = false,
+    Callback = function(v) _G.AntiFling = v end
+})
+FeatureTab:Toggle({
+    Title = "🖱️ Click TP (Nhấn giữ & Chạm)",
+    Value = false,
+    Callback = function(v) _G.ClickTP = v end
+})
+FeatureTab:Toggle({
+    Title = "🧊 Đóng băng (Chống bị đẩy)",
+    Value = false,
+    Callback = function(v) _G.AnchorChar = v end
+})
+FeatureTab:Toggle({
+    Title = "🧍‍♂️ Chống ngã (Anti-Ragdoll)",
+    Value = false,
+    Callback = function(v) _G.AntiRagdoll = v end
+})
+FeatureTab:Toggle({
+    Title = "🪑 Chống ngồi (No Sit)",
+    Value = false,
+    Callback = function(v) _G.NoSit = v end
+})
+FeatureTab:Toggle({
+    Title = "🛸 Thảm bay ảo",
+    Value = false,
+    Callback = function(v) _G.MagicCarpet = v end
+})
+FeatureTab:Toggle({
+    Title = "🌀 Spinbot (Né skill)",
+    Value = false,
+    Callback = function(v) _G.Spinbot = v end
+})
+FeatureTab:Toggle({
+    Title = "🏃 Tự động chạy thẳng",
+    Value = false,
+    Callback = function(v) _G.AutoRun = v end
+})
+FeatureTab:Button({
+    Title = "⚡ Flash Step (Lướt 50 Studs)",
+    Callback = function()
+        local c = LocalPlayer.Character
+        if c and c:FindFirstChild("HumanoidRootPart") then
+            c.HumanoidRootPart.CFrame = c.HumanoidRootPart.CFrame * CFrame.new(0, 0, -50)
+        end
+    end
+})
+FeatureTab:Button({
+    Title = "💀 Tự sát nhanh (Reset)",
+    Callback = function()
+        local c = LocalPlayer.Character
+        if c and c:FindFirstChild("Humanoid") then
+            c.Humanoid.Health = 0
+        end
+    end
+})
+
+FeatureTab:Section({ Title = "⚙️ Player Cơ Bản" })
+FeatureTab:Button({
+    Title = "🚀 Better Fly (External)",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Better-Fly-GUI-44304"))() end)
+    end
+})
+FeatureTab:Toggle({
+    Title = "Auto Speed",
+    Value = false,
+    Callback = function(v)
+        _G.AutoSpeed = v
+        if not v and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+            LocalPlayer.Character.Humanoid.WalkSpeed = 16
+        end
+    end
+})
+FeatureTab:Input({
+    Title = "Set Speed Value",
+    Placeholder = "16",
+    Callback = function(v) _G.Speed = tonumber(v) or 16 end
+})
+FeatureTab:Toggle({
+    Title = "Auto Jump Power (Force Fly Up)",
+    Value = false,
+    Callback = function(v) _G.AutoJump = v end
+})
+FeatureTab:Input({
+    Title = "Set Jump Value",
+    Placeholder = "50",
+    Callback = function(v) _G.Jump = tonumber(v) or 50 end
+})
+FeatureTab:Toggle({
+    Title = "Invisible (Tàng hình + Ẩn bảng tên)",
+    Value = false,
+    Callback = function(v)
+        _G.Invisible = v
+        if not v and LocalPlayer.Character then
+            if LocalPlayer.Character:FindFirstChild("Humanoid") then
+                LocalPlayer.Character.Humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
+            end
+            for _, p in pairs(LocalPlayer.Character:GetDescendants()) do
+                if (p:IsA("BasePart") and p.Name ~= "HumanoidRootPart") or p:IsA("Decal") then
+                    p.Transparency = 0
+                end
+            end
+        end
+    end
+})
+FeatureTab:Toggle({
+    Title = "No Batidao",
+    Value = false,
+    Callback = function(v) _G.NoBatidao = v end
+})
+FeatureTab:Toggle({
+    Title = "Noclip",
+    Value = false,
+    Callback = function(v) _G.NoClip = v end
+})
+FeatureTab:Toggle({
+    Title = "Infinite Jump",
+    Value = false,
+    Callback = function(v) _G.InfJump = v end
+})
+FeatureTab:Toggle({
+    Title = "Low Gravity",
+    Value = false,
+    Callback = function(v)
+        _G.LowGrav = v
+        workspace.Gravity = v and 50 or 196.2
+    end
+})
+
+-- --- V6 Extras ---
+FeatureTab:Section({ Title = "💎 V6.0 Super Features" })
+FeatureTab:Toggle({
+    Title = "1. Thỏ Nhảy (Bunny Hop tự động)",
+    Value = false,
+    Callback = function(v) _G.Bhop = v end
+})
+FeatureTab:Button({
+    Title = "2. Cấp quyền F3X (Building Tools)",
+    Callback = function()
+        pcall(function() loadstring(game:GetObjects("rbxassetid://2255784735")[1].Source)() end)
+        pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/infyiff/backup/main/f3x.lua"))() end)
+    end
+})
+FeatureTab:Button({
+    Title = "3. Xóa toàn bộ Texture (Tăng Max FPS)",
+    Callback = function()
+        for _, v in pairs(workspace:GetDescendants()) do
+            if v:IsA("Texture") or v:IsA("Decal") then v:Destroy() end
+            if v:IsA("BasePart") then v.Material = Enum.Material.SmoothPlastic end
+        end
+    end
+})
+FeatureTab:Toggle({
+    Title = "4. Mở rộng Hitbox Người Chơi Khác",
+    Value = false,
+    Callback = function(v)
+        _G.HitboxExpander = v
+        if not v then
+            for _, p in pairs(Players:GetPlayers()) do
+                if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                    p.Character.HumanoidRootPart.Size = Vector3.new(2, 2, 1)
+                    p.Character.HumanoidRootPart.Transparency = 1
+                    p.Character.HumanoidRootPart.Material = Enum.Material.Plastic
+                end
+            end
+        end
+    end
+})
+FeatureTab:Input({
+    Title = "5. Chỉnh kích thước Hitbox (Mặc định 10)",
+    Placeholder = "10",
+    Callback = function(v) _G.HitboxSize = tonumber(v) or 10 end
+})
+FeatureTab:Toggle({
+    Title = "6. Hiển thị Hitbox (Trong suốt)",
+    Value = false,
+    Callback = function(v) _G.ShowHitbox = v end
+})
+FeatureTab:Toggle({
+    Title = "7. Giữ phím 'Alt' + Click trái để xóa Part",
+    Value = false,
+    Callback = function(v) _G.AltDelete = v end
+})
+FeatureTab:Toggle({
+    Title = "8. Bật Spam Kênh Chat",
+    Value = false,
+    Callback = function(v) _G.ChatSpam = v end
+})
+FeatureTab:Input({
+    Title = "9. Nhập nội dung Spam",
+    Placeholder = "Nội dung...",
+    Callback = function(v) _G.SpamText = v end
+})
+FeatureTab:Input({
+    Title = "10. Theo dõi (Spectate) - Nhập Tên",
+    Placeholder = "Tên người chơi...",
+    Callback = function(v)
+        for _, p in pairs(Players:GetPlayers()) do
+            if string.sub(string.lower(p.Name), 1, string.len(v)) == string.lower(v) then
+                _G.SpectateTarget = p
+                workspace.CurrentCamera.CameraSubject = p.Character.Humanoid
+                _G.Spectating = true
+                return
+            end
+        end
+    end
+})
+FeatureTab:Button({
+    Title = "11. Ngừng theo dõi (Unspectate)",
+    Callback = function()
+        _G.Spectating = false
+        _G.SpectateTarget = nil
+        workspace.CurrentCamera.CameraSubject = LocalPlayer.Character.Humanoid
+    end
+})
+FeatureTab:Button({
+    Title = "12. Copy Tọa Độ Bản Thân",
+    Callback = function()
+        if LocalPlayer.Character and setclipboard then
+            local pos = LocalPlayer.Character.HumanoidRootPart.Position
+            setclipboard(tostring(pos.X) .. ", " .. tostring(pos.Y) .. ", " .. tostring(pos.Z))
+        end
+    end
+})
+FeatureTab:Input({
+    Title = "13. Dịch chuyển ngay tới Tên Người Chơi",
+    Placeholder = "Tên...",
+    Callback = function(v)
+        for _, p in pairs(Players:GetPlayers()) do
+            if string.sub(string.lower(p.Name), 1, string.len(v)) == string.lower(v) and p.Character then
+                LocalPlayer.Character.HumanoidRootPart.CFrame = p.Character.HumanoidRootPart.CFrame
+                return
+            end
+        end
+    end
+})
+FeatureTab:Input({
+    Title = "14. Đổi Giờ Trong Game (0-24)",
+    Placeholder = "12",
+    Callback = function(v) Lighting.TimeOfDay = tostring(v) .. ":00:00" end
+})
+FeatureTab:Toggle({
+    Title = "15. Luôn luôn là Ban Ngày",
+    Value = false,
+    Callback = function(v) _G.AlwaysDay = v end
+})
+FeatureTab:Toggle({
+    Title = "16. Tắt toàn bộ bóng râm (Disable Shadows)",
+    Value = false,
+    Callback = function(v) Lighting.GlobalShadows = not v end
+})
+FeatureTab:Toggle({
+    Title = "17. Anti-Void (Tự TP về Spawn khi rơi)",
+    Value = false,
+    Callback = function(v) _G.AntiVoid = v end
+})
+FeatureTab:Toggle({
+    Title = "18. Cầu thang tàng hình (Walk on Air)",
+    Value = false,
+    Callback = function(v) _G.AirWalk = v end
+})
+FeatureTab:Toggle({
+    Title = "19. Tự động Click chuột trái (Native)",
+    Value = false,
+    Callback = function(v) _G.NativeAutoClick = v end
+})
+FeatureTab:Toggle({
+    Title = "20. Mở khóa Max Camera Zoom",
+    Value = false,
+    Callback = function(v)
+        _G.CamMaxZoom = v
+        if v then LocalPlayer.CameraMaxZoomDistance = 10000 else LocalPlayer.CameraMaxZoomDistance = 128 end
+    end
+})
+
+-- --- Visuals ---
+FeatureTab:Section({ Title = "👁️ Visuals" })
+FeatureTab:Toggle({
+    Title = "ESP Players (Rainbow + Name)",
+    Value = false,
+    Callback = function(v)
+        _G.ESP = v
+        if not v then ClearESP() end
+    end
+})
+FeatureTab:Toggle({
+    Title = "Mờ nhân vật bản thân (Ghost Visual)",
+    Value = false,
+    Callback = function(v)
+        _G.GhostVisual = v
+        if not v and LocalPlayer.Character and not _G.Invisible then
+            for _, p in pairs(LocalPlayer.Character:GetDescendants()) do
+                if (p:IsA("BasePart") and p.Name ~= "HumanoidRootPart") or p:IsA("Decal") then
+                    p.Transparency = 0
+                end
+            end
+        end
+    end
+})
+FeatureTab:Toggle({
+    Title = "Full Bright",
+    Value = false,
+    Callback = function(v) Lighting.Brightness = v and 2 or 1 end
+})
+FeatureTab:Toggle({
+    Title = "No Fog",
+    Value = false,
+    Callback = function(v)
+        _G.NoFog = v
+        Lighting.FogEnd = v and 100000 or 1000
+    end
+})
+FeatureTab:Toggle({
+    Title = "XRay",
+    Value = false,
+    Callback = function(v)
+        _G.XRay = v
+        RefreshXRay()
+    end
+})
+FeatureTab:Toggle({
+    Title = "FOV Changer (120)",
+    Value = false,
+    Callback = function(v)
+        _G.FOV = v
+        workspace.CurrentCamera.FieldOfView = v and 120 or 70
+    end
+})
+
+-- --- Combat ---
+FeatureTab:Section({ Title = "⚔️ Combat" })
+FeatureTab:Button({
+    Title = "Load Aim/Lock",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://pastefy.app/YiGY38uo/raw"))() end)
+    end
+})
+
+-- --- Auto Farm ---
+FeatureTab:Section({ Title = "🚜 Auto Farm" })
+FeatureTab:Toggle({
+    Title = "Auto Follow Players",
+    Value = false,
+    Callback = function(v) _G.FollowPlayer = v end
+})
+FeatureTab:Dropdown({
+    Title = "Chọn mục tiêu Người chơi",
+    Values = {"None"},
+    Value = "None",
+    Callback = function(Option)
+        if type(Option) == "table" then _G.TargetPlayer = Option[1] else _G.TargetPlayer = Option end
+    end
+})
+FeatureTab:Button({
+    Title = "🔄 Làm mới danh sách người chơi",
+    Callback = function()
+        -- Note: WindUI dropdown refresh may differ; simple notify
+        WindUI:Notify({ Title = "Info", Content = "Hãy mở lại dropdown để thấy danh sách mới (tùy executor)", Duration = 3 })
+    end
+})
+FeatureTab:Dropdown({
+    Title = "Vị trí Follow Player",
+    Values = {"Behind", "Above", "Under", "Orbit Target"},
+    Value = "Behind",
+    Callback = function(Option)
+        if type(Option) == "table" then _G.FollowMode = Option[1] else _G.FollowMode = Option end
+    end
+})
+FeatureTab:Input({
+    Title = "Khoảng cách Follow (Max 100 Stud)",
+    Placeholder = "5",
+    Callback = function(v)
+        local num = tonumber(v) or 5
+        if num > 100 then num = 100 elseif num < 0 then num = 0 end
+        _G.FollowDistance = num
+    end
+})
+FeatureTab:Toggle({
+    Title = "Auto Orbit (Cao 1000 - Rộng 600)",
+    Value = false,
+    Callback = function(v)
+        _G.OrbitActive = v
+        if v then
+            if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                _G.PreOrbitPosition = LocalPlayer.Character.HumanoidRootPart.CFrame
+                local pos = LocalPlayer.Character.HumanoidRootPart.Position
+                _G.OrbitCenter = Vector3.new(pos.X, pos.Y + 1000, pos.Z)
+            end
+        else
+            _G.OrbitCenter = nil
+            if _G.PreOrbitPosition and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                LocalPlayer.Character.HumanoidRootPart.CFrame = _G.PreOrbitPosition
+            end
+        end
+    end
+})
+FeatureTab:Button({
+    Title = "Auto Clicker",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Auto-clicker-38704"))() end)
+    end
+})
+
+-- --- Tools ---
+FeatureTab:Section({ Title = "🛠️ Tools" })
+FeatureTab:Button({
+    Title = "📋 Tự động Dán ID từ Clipboard",
+    Callback = function()
+        if setclipboard or getclipboard then
+            _G.MusicID = getclipboard()
+            print("ID: " .. tostring(_G.MusicID))
+        end
+    end
+})
+FeatureTab:Input({
+    Title = "Nhập ID (Thủ công)",
+    Placeholder = "ID...",
+    Callback = function(id) _G.MusicID = id end
+})
+FeatureTab:Button({
+    Title = "▶️ Play Music",
+    Callback = function()
+        local c = LocalPlayer.Character
+        if c and c:FindFirstChild("HumanoidRootPart") then
+            local s = Instance.new("Sound", c.HumanoidRootPart)
+            s.SoundId = "rbxassetid://" .. _G.MusicID
+            s:Play()
+        end
+    end
+})
+FeatureTab:Button({
+    Title = "⏹️ Stop Music",
+    Callback = function()
+        local c = LocalPlayer.Character
+        if c and c:FindFirstChild("HumanoidRootPart") then
+            for _, s in pairs(c.HumanoidRootPart:GetChildren()) do
+                if s:IsA("Sound") then s:Destroy() end
+            end
+        end
+    end
+})
+
+-- --- Fun ---
+FeatureTab:Section({ Title = "😄 Fun" })
+FeatureTab:Button({
+    Title = "🎭 Kích hoạt Script Emotes (Mọi động tác)",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/7yd7/Hub/refs/heads/Branch/GUIS/Emotes.lua"))() end)
+    end
+})
+FeatureTab:Button({
+    Title = "🕺 Clints Dancezzz (Emotes Có Nhạc)",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Clints-Dancezzz-216578"))() end)
+    end
+})
+
+-- --- Utilities ---
+FeatureTab:Section({ Title = "🔧 Utilities" })
+FeatureTab:Button({
+    Title = "🔓 Bật/Tắt Nút Shift Lock GUI",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Shift-Lock-121871"))() end)
+    end
+})
+FeatureTab:Toggle({
+    Title = "Anti-AFK",
+    Value = true,
+    Callback = function(v) _G.AntiAFK = v end
+})
+FeatureTab:Toggle({
+    Title = "Anti Gameplay Paused (Cho máy yếu)",
+    Value = false,
+    Callback = function(v)
+        _G.AntiPaused = v
+        pcall(function() GuiService.GameplayPausedNotificationEnabled = not v end)
+    end
+})
+FeatureTab:Button({
+    Title = "🚀 Fix Lag V2",
+    Callback = function()
+        pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/TIKTOK-BOYCHOIGAME/PH-ICH-U/refs/heads/main/FIXLAGV2.BOYCHOIGAME"))() end)
+    end
+})
+FeatureTab:Button({
+    Title = "Rejoin Server",
+    Callback = function()
+        TeleportService:Teleport(game.PlaceId, LocalPlayer)
+    end
+})
+
+-- ==========================================
+-- LOGIC VÒNG LẶP CORE
+-- ==========================================
+Mouse.Button1Down:Connect(function()
+    if _G.ClickTP and UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") and Mouse.Hit then
+            LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(Mouse.Hit.Position + Vector3.new(0, 4, 0))
+        end
+    end
+    if _G.AltDelete and UserInputService:IsKeyDown(Enum.KeyCode.LeftAlt) then
+        if Mouse.Target then Mouse.Target:Destroy() end
+    end
+end)
+
+local magicCarpetPart = nil
+RunService.Heartbeat:Connect(function()
+    if _G.MagicCarpet then
+        if not magicCarpetPart then
+            magicCarpetPart = Instance.new("Part")
+            magicCarpetPart.Size = Vector3.new(6, 1, 6)
+            magicCarpetPart.Anchored = true
+            magicCarpetPart.Transparency = 1
+            magicCarpetPart.Parent = workspace
+        end
+        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+            magicCarpetPart.CFrame = CFrame.new(LocalPlayer.Character.HumanoidRootPart.Position - Vector3.new(0, 3.5, 0))
+        end
+    else
+        if magicCarpetPart then magicCarpetPart:Destroy() magicCarpetPart = nil end
+    end
+end)
+
+RunService.Stepped:Connect(function()
+    if _G.AntiFling then
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and p.Character then
+                for _, part in pairs(p.Character:GetChildren()) do
+                    if part:IsA("BasePart") then part.CanCollide = false end
+                end
+            end
+        end
+    end
+
+    local Char = LocalPlayer.Character
+    if Char and Char:FindFirstChild("Humanoid") then
+        local Hum = Char.Humanoid
+        if _G.AntiRagdoll then
+            Hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+            Hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+        end
+        if _G.NoSit and Hum.Sit then Hum.Sit = false end
+        if _G.WalkOnWater then Hum:SetStateEnabled(Enum.HumanoidStateType.Swimming, false) end
+        if _G.InfOxygen then
+            LocalPlayer.MaximumOxygen = math.huge
+            LocalPlayer.Oxygen = math.huge
+        end
+    end
+end)
+
+RunService.Heartbeat:Connect(function(dt)
+    local Char = LocalPlayer.Character
+    if Char and Char:FindFirstChild("Humanoid") and Char:FindFirstChild("HumanoidRootPart") then
+        local Humanoid = Char.Humanoid
+        local HRP = Char.HumanoidRootPart
+
+        if _G.AnchorChar then HRP.Anchored = true else HRP.Anchored = false end
+        if _G.Spinbot and not _G.AnchorChar then
+            HRP.CFrame = HRP.CFrame * CFrame.Angles(0, math.rad(30), 0)
+        end
+        if _G.AutoRun then Humanoid:Move(HRP.CFrame.LookVector, false) end
+
+        if _G.WallClimb then
+            local ray = Ray.new(HRP.Position, HRP.CFrame.LookVector * 3)
+            local hit = workspace:FindPartOnRay(ray, Char)
+            if hit then
+                HRP.Velocity = Vector3.new(HRP.Velocity.X, 30, HRP.Velocity.Z)
+            end
+        end
+
+        if _G.FloatChar then
+            HRP.Velocity = Vector3.new(HRP.Velocity.X, 0.5, HRP.Velocity.Z)
+        end
+
+        if _G.RainbowChar then
+            local hue = (tick() % 5) / 5
+            local color = Color3.fromHSV(hue, 1, 1)
+            for _, p in pairs(Char:GetDescendants()) do
+                if p:IsA("BasePart") and p.Name ~= "HumanoidRootPart" then
+                    p.Color = color
+                end
+            end
+        end
+
+        if _G.AutoSpeed and Humanoid then
+            Humanoid.WalkSpeed = _G.Speed
+        end
+        if _G.AutoJump and Humanoid then
+            Humanoid.JumpPower = _G.Jump
+        end
+        if _G.NoClip then
+            for _, p in pairs(Char:GetDescendants()) do
+                if p:IsA("BasePart") then p.CanCollide = false end
+            end
+        end
+        if _G.InfJump and UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+            Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+        end
+
+        if _G.Invisible then
+            if Humanoid then Humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None end
+            for _, p in pairs(Char:GetDescendants()) do
+                if (p:IsA("BasePart") and p.Name ~= "HumanoidRootPart") or p:IsA("Decal") then
+                    p.Transparency = 1
+                end
+            end
+        end
+
+        if _G.GhostVisual and not _G.Invisible then
+            for _, p in pairs(Char:GetDescendants()) do
+                if (p:IsA("BasePart") and p.Name ~= "HumanoidRootPart") or p:IsA("Decal") then
+                    p.Transparency = 0.6
+                end
+            end
+        end
+
+        if _G.HitboxExpander then
+            for _, p in pairs(Players:GetPlayers()) do
+                if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                    local hrp = p.Character.HumanoidRootPart
+                    hrp.Size = Vector3.new(_G.HitboxSize, _G.HitboxSize, _G.HitboxSize)
+                    hrp.Transparency = _G.ShowHitbox and 0.5 or 1
+                    hrp.Material = Enum.Material.Neon
+                    hrp.CanCollide = false
+                end
+            end
+        end
+
+        if _G.AlwaysDay then
+            Lighting.TimeOfDay = "12:00:00"
+        end
+
+        if _G.AntiVoid and HRP.Position.Y < -50 then
+            Humanoid.Health = 0 -- or teleport to spawn if preferred
+        end
+
+        if _G.AirWalk then
+            if not airWalkPart then
+                airWalkPart = Instance.new("Part")
+                airWalkPart.Size = Vector3.new(4, 1, 4)
+                airWalkPart.Anchored = true
+                airWalkPart.Transparency = 1
+                airWalkPart.CanCollide = true
+                airWalkPart.Parent = workspace
+            end
+            airWalkPart.CFrame = CFrame.new(HRP.Position - Vector3.new(0, 3.2, 0))
+        else
+            if airWalkPart then airWalkPart:Destroy() airWalkPart = nil end
+        end
+
+        if _G.Bhop and Humanoid.FloorMaterial ~= Enum.Material.Air then
+            Humanoid.Jump = true
+        end
+    end
+end)
+
+-- Anti AFK
+LocalPlayer.Idled:Connect(function()
+    if _G.AntiAFK then
+        VirtualUser:CaptureController()
+        VirtualUser:ClickButton2(Vector2.new())
+    end
+end)
+
+-- ESP simple loop (basic highlight)
+RunService.RenderStepped:Connect(function()
+    if not _G.ESP then return end
+    for _, p in pairs(Players:GetPlayers()) do
+        if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+            if not p.Character:FindFirstChild("ESPHighlight") then
+                local hl = Instance.new("Highlight")
+                hl.Name = "ESPHighlight"
+                hl.FillColor = Color3.fromHSV((tick() % 5) / 5, 1, 1)
+                hl.OutlineColor = Color3.new(1, 1, 1)
+                hl.FillTransparency = 0.5
+                hl.Parent = p.Character
+            else
+                p.Character.ESPHighlight.FillColor = Color3.fromHSV((tick() % 5) / 5, 1, 1)
+            end
+        end
+    end
+end)
+
+print("[${name}] Loaded successfully with WindUI!")
+WindUI:Notify({
+    Title = "${name}",
+    Content = "Đã load thành công! Tab Script + Tính năng khác",
+    Duration = 4,
+    Icon = "${icon}",
+})
+`;
+
+  document.getElementById('output').value = code;
+  showToast('Đã generate xong!');
+}
+
+function copyCode() {
+  const ta = document.getElementById('output');
+  if (!ta.value) {
+    showToast('Chưa có code!');
+    return;
+  }
+  navigator.clipboard.writeText(ta.value).then(() => showToast('Đã copy code!'));
+}
+
+function downloadCode() {
+  const ta = document.getElementById('output');
+  if (!ta.value) {
+    showToast('Chưa có code!');
+    return;
+  }
+  const name = (document.getElementById('hubName').value || 'WindUI_Hub').replace(/[^a-zA-Z0-9_-]/g, '_');
+  const blob = new Blob([ta.value], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name + '.lua';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('Đã tải file .lua!');
+}
+
+// Auto generate lần đầu
+generate();
+</script>
+</body>
+  </html>
